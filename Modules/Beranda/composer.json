@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/beranda",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Beranda\\": "app/",
+            "Modules\\Beranda\\Database\\Factories\\": "database/factories/",
+            "Modules\\Beranda\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Beranda\\Tests\\": "tests/"
+        }
+    }
+}

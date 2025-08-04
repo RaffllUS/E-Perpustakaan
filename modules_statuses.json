@@ -1,0 +1,8 @@
+{
+    "Buku": true,
+    "Login": true,
+    "User": true,
+    "Dashboard": true,
+    "Beranda": true,
+    "Admin": true
+}
