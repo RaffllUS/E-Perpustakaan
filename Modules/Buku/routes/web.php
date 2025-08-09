@@ -2,9 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Buku\App\Http\Controllers\BukuController;
+use Modules\Buku\App\Http\Controllers\AssetController;
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('bukus', BukuController::class)->names('buku');
-});
+// Route::middleware(['auth', 'verified'])->group(function () {
+//     Route::resource('buku', BukuController::class)->names('buku');
+// });
 
-Route::get('/buku', [BukuController::class, 'index'])->name('buku.index');
+Route::resource('buku', BukuController::class);

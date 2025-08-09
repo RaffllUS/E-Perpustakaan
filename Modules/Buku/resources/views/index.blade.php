@@ -1,82 +1,148 @@
 <x-buku::layouts.master>
-    
-@section('content')
-<div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h4 class="mb-0">Daftar Buku</h4>
-        <a href="{{ route('books.create') }}" class="btn btn-primary">Tambah Buku Baru</a>
-    </div>
-    <div class="card-body">
-        <!-- Form Pencarian -->
-        <form action="{{ route('books.index') }}" method="GET" class="mb-4">
-            <div class="input-group">
-                <input type="text" name="search" class="form-control" placeholder="Cari berdasarkan judul atau penulis..." value="{{ request('search') }}">
-                <button class="btn btn-outline-primary" type="submit">Cari</button>
+    @section('content')
+    <div class="d-flex" id="wrapper">
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <!-- Header -->
+            <div class="main-header">
+                <h1>Book Management</h1>
+                <p>
+                    <b>Welcome back, Admin Nama. Here's what's happening in your library
+                        today.</b>
+                </p>
+                <p class="text-muted">Perpustakaan Nama Sekolah</p>
             </div>
-        </form>
 
-        <!-- Notifikasi Sukses -->
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <!-- Controls Section -->
+            <div class="control-section">
+                <div class="row align-items-center">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <a href="{{ route('buku.create')}}" class="btn-add-book">
+                            <i class="bi bi-plus"></i>
+                            Add Books
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Search for books....."
+                            id="searchInput" />
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dropdown-custom">
+                            <a
+                                href="#"
+                                class="dropdown-toggle-custom"
+                                id="categoryDropdown">
+                                <span id="categoryText">All Categories</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </a>
+                            <div class="dropdown-menu-custom" id="categoryMenu">
+                                <a href="#" class="dropdown-item-custom" data-value="all">All Categories</a>
+                                <a href="#" class="dropdown-item-custom" data-value="fiction">Fiction</a>
+                                <a
+                                    href="#"
+                                    class="dropdown-item-custom"
+                                    data-value="non-fiction">Non-Fiction</a>
+                                <a href="#" class="dropdown-item-custom" data-value="subjects">Subjects</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        @endif
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Cover</th>
-                        <th>Judul Buku</th>
-                        <th>Penulis</th>
-                        <th>Tahun</th>
-                        <th>Stok</th>
-                        <th>Lokasi</th>
-                        <th>Kategori</th>
-                        <th class="text-center">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($books as $book)
-                        <tr>
-                            <td>
-                                @if ($book->cover_buku)
-                                    <img src="{{ asset('storage/covers/' . $book->cover_buku) }}" alt="Cover Buku" class="cover-img">
-                                @else
-                                    <img src="https://placehold.co/80x120/eefcff/313436?text=No+Image" alt="No Image" class="cover-img">
-                                @endif
-                            </td>
-                            <td>{{ $book->judul_buku }}</td>
-                            <td>{{ $book->penulis }}</td>
-                            <td>{{ $book->tahun_terbit }}</td>
-                            <td>{{ $book->jumlah_stok }}</td>
-                            <td>{{ $book->lokasi_rak }}</td>
-                            <td>{{ $book->kategori }}</td>
-                            <td class="text-center">
-                                <form onsubmit="return confirm('Apakah Anda Yakin Ingin Menghapus Data Ini?');" action="{{ route('books.destroy', $book->id) }}" method="POST">
-                                    <a href="{{ route('books.edit', $book->id) }}" class="btn btn-sm btn-warning">EDIT</a>
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">HAPUS</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center">
-                                <div class="alert alert-danger">
-                                    Data buku belum tersedia.
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+            <!-- Table Section -->
+            <div class="table-section">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Book Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Bookshelf</th>
+                                <th>Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookTableBody">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination Section -->
+            <div class="pagination-section">
+                <div class="d-flex align-items-center">
+                    <span class="me-3">Rows per page :</span>
+                    <div class="dropdown-custom">
+                        <a
+                            href="#"
+                            class="dropdown-toggle-custom"
+                            id="rowsDropdown"
+                            style="min-width: 80px">
+                            <span id="rowsText">10</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </a>
+                        <div class="dropdown-menu-custom" id="rowsMenu">
+                            <a href="#" class="dropdown-item-custom" data-value="10">10</a>
+                            <a href="#" class="dropdown-item-custom" data-value="25">25</a>
+                            <a href="#" class="dropdown-item-custom" data-value="50">50</a>
+                            <a href="#" class="dropdown-item-custom" data-value="100">100</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination-controls" id="paginationControls">
+                    <!-- Pagination akan diisi oleh JavaScript -->
+                </div>
+
+                <div class="pagination-info" id="paginationInfo">
+                    <!-- Info pagination akan diisi oleh JavaScript -->
+                </div>
+            </div>
         </div>
-        <!-- Paginasi -->
-        {{ $books->links() }}
     </div>
-</div>
-@endsection
+
+    <!-- Delete Confirmation Modal -->
+    <div class="delete-modal" id="deleteModal">
+        <div class="delete-modal-content">
+            <div class="delete-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+            <h3>Hapus Buku?</h3>
+            <p>
+                Apakah Anda yakin untuk menghapus buku ini? Data akan hilang secara
+                permanen.
+            </p>
+
+            <div class="book-details">
+                <h5>Book Detail :</h5>
+                <div class="book-detail-row">
+                    <span class="book-detail-label">Book Title</span>
+                    <span class="book-detail-value" id="modalBookTitle">-</span>
+                </div>
+                <div class="book-detail-row">
+                    <span class="book-detail-label">Book Code</span>
+                    <span class="book-detail-value" id="modalBookCode">-</span>
+                </div>
+                <div class="book-detail-row">
+                    <span class="book-detail-label">Author</span>
+                    <span class="book-detail-value" id="modalBookAuthor">-</span>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button
+                    class="modal-btn btn-confirm-delete"
+                    onclick="confirmDeleteBook()">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+    @endsection
 </x-buku::layouts.master>

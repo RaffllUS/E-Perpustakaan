@@ -4,7 +4,7 @@ namespace Modules\Buku\App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\Buku\App\Models\buku;
+use Modules\Buku\App\Models\Buku as buku;
 use Illuminate\Support\Facades\File; // Kita akan gunakan File facade
 
 

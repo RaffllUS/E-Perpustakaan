@@ -7,7 +7,7 @@
     </div>
 
     <div class="list-group list-group-flush mt-3">
-        <a href="index.php" class="list-group-item list-group-item-action">
+        <a href="/" class="list-group-item list-group-item-action">
             <i class="bi bi-list me-2"></i> Dashboard
         </a>
         <a href="managebook.php" class="list-group-item list-group-item-action sidebar">
