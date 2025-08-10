@@ -97,7 +97,7 @@
             <div class="form-group image-upload-group">
                 <label>Cover Buku</label>
                 <div id="upload-area" class="upload-area">
-                    <div id="upload-content" style="{{ $buku->cover_buku ? 'display:none;' : '' }}">
+                    <div id="upload-content">
                         <i class="bi bi-cloud-upload"></i>
                         <p>Klik untuk upload atau drag & drop gambar disini</p>
                     </div>

@@ -3,7 +3,7 @@
     <div class="d-flex" id="wrapper">
         <div id="page-content-wrapper">
             <div class="main-content-header">
-                <a href="managebook.html" class="back-link">
+                <a href="{{route('buku.index')}}" class="back-link">
                     <i class="bi bi-arrow-left me-2"></i> Back to book list
                 </a>
                 <h1>Add Book</h1>
@@ -60,5 +60,5 @@
                     </button>
                 </div>
             </div>
-    @endsection
+            @endsection
 </x-buku::layouts.master>
