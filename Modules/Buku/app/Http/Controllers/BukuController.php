@@ -19,25 +19,25 @@ class BukuController extends Controller
         // Logika Pencarian
         if ($request->has('search') && $request->input('search') != '') {
             $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('pengarang', 'like', "%{$search}%");
+                    ->orWhere('pengarang', 'like', "%{$search}%");
             });
         }
-        
+
         // Logika Filter Kategori
         if ($request->has('kategori') && $request->input('kategori') != 'all') {
             $query->where('kategori', $request->input('kategori'));
         }
 
         $perPage = $request->input('per_page', 10);
-        $books = $query->latest()->paginate($perPage);
+        $buku = $query->latest()->paginate($perPage);
 
         if ($request->wantsJson()) {
-            return response()->json($books);
+            return response()->json($buku);
         }
 
-        return view('buku::index', compact('books'));
+        return view('buku::index', compact('buku'));
     }
 
     /**
@@ -112,9 +112,8 @@ class BukuController extends Controller
      * Menghapus data buku dari database.
      */
     public function destroy(Buku $buku)
-{
-    $buku->delete();
-    return response()->json(['success' => true]);
-}
-
+    {
+        $buku->delete();
+        return response()->json(['success' => true]);
+    }
 }
