@@ -1,96 +1,188 @@
+{{-- resources/views/buku/edit.blade.php --}}
 <x-buku::layouts.master>
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-white">
-                    <h4 class="mb-0">Form Edit Buku</h4>
-                </div>
-                <div class="card-body">
-                    <form action="{{ route('buku.update', $book->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        @method('PUT')
+@section('content')
 
-                        <div class="mb-3">
-                            <label for="judul_buku" class="form-label">Judul Buku</label>
-                            <input type="text" class="form-control @error('judul_buku') is-invalid @enderror" id="judul_buku" name="judul_buku" value="{{ old('judul_buku', $book->judul_buku) }}" required>
-                            @error('judul_buku')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+{{-- Header --}}
+<div class="main-content-header">
+    <a href="{{ route('buku.index') }}" class="back-link">
+        <i class="bi bi-arrow-left me-2"></i> Kembali ke daftar buku
+    </a>
+    <h1>Edit Buku</h1>
+</div>
 
-                        <div class="mb-3">
-                            <label for="penulis" class="form-label">Penulis</label>
-                            <input type="text" class="form-control @error('penulis') is-invalid @enderror" id="penulis" name="penulis" value="{{ old('penulis', $book->penulis) }}" required>
-                            @error('penulis')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+{{-- Form Edit Buku --}}
+<div class="add-book-form-container">
+    <form method="POST" action="{{ route('buku.update', $buku->id_buku) }}" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="tahun_terbit" class="form-label">Tahun Terbit</label>
-                                <input type="number" class="form-control @error('tahun_terbit') is-invalid @enderror" id="tahun_terbit" name="tahun_terbit" value="{{ old('tahun_terbit', $book->tahun_terbit) }}" required>
-                                @error('tahun_terbit')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="jumlah_stok" class="form-label">Jumlah Stok</label>
-                                <input type="number" class="form-control @error('jumlah_stok') is-invalid @enderror" id="jumlah_stok" name="jumlah_stok" value="{{ old('jumlah_stok', $book->jumlah_stok) }}" required>
-                                @error('jumlah_stok')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
+        {{-- Judul Buku --}}
+        <div class="mb-3">
+            <label for="judul" class="form-label">Judul Buku</label>
+            <input type="text" class="form-control @error('judul') is-invalid @enderror"
+                   id="judul" name="judul"
+                   placeholder="Masukan Judul Buku"
+                   value="{{ old('judul', $buku->judul) }}" required>
+            @error('judul')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="lokasi_rak" class="form-label">Lokasi Rak</label>
-                                {{-- UBAHAN DIMULAI DI SINI --}}
-                                <select class="form-select @error('lokasi_rak') is-invalid @enderror" id="lokasi_rak" name="lokasi_rak" required>
-                                    <option value="A1" {{ old('lokasi_rak', $book->lokasi_rak) == 'A1' ? 'selected' : '' }}>A1</option>
-                                    <option value="B1" {{ old('lokasi_rak', $book->lokasi_rak) == 'B1' ? 'selected' : '' }}>B1</option>
-                                    <option value="C1" {{ old('lokasi_rak', $book->lokasi_rak) == 'C1' ? 'selected' : '' }}>C1</option>
-                                </select>
-                                @error('lokasi_rak')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="kategori" class="form-label">Kategori</label>
-                                {{-- UBAHAN DIMULAI DI SINI --}}
-                                <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
-                                    <option value="Fiksi" {{ old('kategori', $book->kategori) == 'Fiksi' ? 'selected' : '' }}>Fiksi</option>
-                                    <option value="Non-Fiksi" {{ old('kategori', $book->kategori) == 'Non-Fiksi' ? 'selected' : '' }}>Non-Fiksi</option>
-                                    <option value="Subject" {{ old('kategori', $book->kategori) == 'Subject' ? 'selected' : '' }}>Subject</option>
-                                </select>
-                                @error('kategori')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
+        {{-- Penulis --}}
+        <div class="mb-3">
+            <label for="pengarang" class="form-label">Penulis</label>
+            <input type="text" class="form-control @error('pengarang') is-invalid @enderror"
+                   id="pengarang" name="pengarang"
+                   placeholder="Masukan Nama Penulis"
+                   value="{{ old('pengarang', $buku->pengarang) }}" required>
+            @error('pengarang')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-                        <div class="mb-3">
-                            <label for="cover_buku" class="form-label">Cover Buku (Opsional: Ganti Cover)</label>
-                            <input class="form-control @error('cover_buku') is-invalid @enderror" type="file" id="cover_buku" name="cover_buku">
-                            @error('cover_buku')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            @if($book->cover_buku)
-                            <div class="mt-2">
-                                <small>Cover saat ini:</small><br>
-                                <img src="{{ asset('storage/covers/' . $book->cover_buku) }}" alt="Cover Buku" width="100">
-                            </div>
-                            @endif
-                        </div>
-
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ route('buku.index') }}" class="btn btn-secondary me-2">Batal</a>
-                            <button type="submit" class="btn btn-primary">Update Buku</button>
-                        </div>
-                    </form>
-                </div>
+        {{-- Tahun Terbit & Stok --}}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="thn_terbit" class="form-label">Tahun Terbit</label>
+                <input type="number" class="form-control @error('thn_terbit') is-invalid @enderror"
+                       id="thn_terbit" name="thn_terbit"
+                       placeholder="Masukan Tahun Terbit"
+                       value="{{ old('thn_terbit', $buku->thn_terbit) }}" required>
+                @error('thn_terbit')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="stok" class="form-label">Jumlah Stok</label>
+                <input type="number" class="form-control @error('stok') is-invalid @enderror"
+                       id="stok" name="stok"
+                       placeholder="Masukan Jumlah Stok"
+                       value="{{ old('stok', $buku->stok) }}" required>
+                @error('stok')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
         </div>
-    </div>
+
+        {{-- Lokasi Rak & Kategori --}}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="lokasi_rak" class="form-label">Lokasi Rak</label>
+                <select class="form-select @error('lokasi_rak') is-invalid @enderror"
+                        id="lokasi_rak" name="lokasi_rak" required>
+                    <option value="">Pilih Lokasi</option>
+                    <option value="A1" {{ old('lokasi_rak', $buku->lokasi_rak) == 'A1' ? 'selected' : '' }}>A1</option>
+                    <option value="B1" {{ old('lokasi_rak', $buku->lokasi_rak) == 'B1' ? 'selected' : '' }}>B1</option>
+                    <option value="C1" {{ old('lokasi_rak', $buku->lokasi_rak) == 'C1' ? 'selected' : '' }}>C1</option>
+                </select>
+                @error('lokasi_rak')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="kategori" class="form-label">Kategori</label>
+                <select class="form-select @error('kategori') is-invalid @enderror"
+                        id="kategori" name="kategori" required>
+                    <option value="">Pilih Kategori</option>
+                    <option value="Fiksi" {{ old('kategori', $buku->kategori) == 'Fiksi' ? 'selected' : '' }}>Fiksi</option>
+                    <option value="Non-Fiksi" {{ old('kategori', $buku->kategori) == 'Non-Fiksi' ? 'selected' : '' }}>Non-Fiksi</option>
+                    <option value="Subjek" {{ old('kategori', $buku->kategori) == 'Subjek' ? 'selected' : '' }}>Subjek</option>
+                </select>
+                @error('kategori')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+
+       {{-- Upload Cover Buku --}}
+        <div class="form-group image-upload-group">
+            <label>Cover Buku</label>
+            <div id="upload-area" class="upload-area">
+                <div id="upload-content" style="{{ $buku->cover_buku ? 'display:none;' : '' }}">
+                    <i class="bi bi-cloud-upload"></i>
+                    <p>Klik untuk upload atau drag & drop gambar disini</p>
+                </div>
+
+                @if($buku->cover_buku)
+                    <img id="image-preview"
+                        src="{{ asset('storage/' . $buku->cover_buku) }}"
+                        alt="Preview Cover"
+                        style="display:block; width:100%; height:100%; object-fit:cover;">
+                @else
+                    <img id="image-preview"
+                        src="#"
+                        alt="Preview Cover"
+                        style="display:none; width:100%; height:100%; object-fit:cover;">
+                @endif
+            </div>
+
+            <input type="file" id="file-input" name="cover_buku" style="display: none;" accept="image/*">
+            @error('cover_buku')
+                <div class="text-danger mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
+
+        {{-- Tombol Aksi --}}
+        <div class="form-actions">
+            <a href="{{ route('buku.index') }}" class="btn btn-cancel">Batal</a>
+            <button type="submit" class="btn btn-save">Update</button>
+        </div>
+    </form>
+</div>
+
+@endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadContent = document.getElementById('upload-content');
+
+        if (uploadArea && fileInput && imagePreview && uploadContent) {
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files[0];
+                if (file) handleFile(file);
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragging');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragging');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragging');
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFile(file);
+                }
+            });
+        }
+
+        function handleFile(file) {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    uploadContent.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('File yang dipilih harus berupa gambar!');
+            }
+        }
+    });
+</script>
+@endpush
 </x-buku::layouts.master>

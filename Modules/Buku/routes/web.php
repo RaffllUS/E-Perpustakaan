@@ -9,3 +9,4 @@ use Modules\Buku\App\Http\Controllers\AssetController;
 // });
 
 Route::resource('buku', BukuController::class);
+

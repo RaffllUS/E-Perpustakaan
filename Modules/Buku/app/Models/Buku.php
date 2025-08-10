@@ -5,22 +5,37 @@ namespace Modules\Buku\app\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-// use Modules\Buku\Database\Factories\BukuFactory;
-
-class buku extends Model
+class Buku extends Model
 {
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Kunci utama yang digunakan oleh tabel.
      *
-     * @var array<int, string>
+     * @var string
+     */
+    protected $primaryKey = 'id_buku';
+
+    /**
+     * Memberitahu Laravel untuk menggunakan 'id_buku' saat mencari data dari URL.
+     *
+     * @return string
+     */
+    public function getRouteKeyName()
+    {
+        return 'id_buku';
+    }
+
+    /**
+     * Atribut yang boleh diisi secara massal.
+     *
+     * @var array
      */
     protected $fillable = [
-        'judul_buku',
-        'penulis',
-        'tahun_terbit',
-        'jumlah_stok',
+        'judul',
+        'pengarang',
+        'thn_terbit',
+        'stok',
         'lokasi_rak',
         'kategori',
         'cover_buku',

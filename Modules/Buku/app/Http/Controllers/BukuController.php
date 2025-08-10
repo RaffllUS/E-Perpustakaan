@@ -4,28 +4,44 @@ namespace Modules\Buku\App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\Buku\App\Models\Buku as buku;
-use Illuminate\Support\Facades\File; // Kita akan gunakan File facade
-
+use Modules\Buku\App\Models\Buku;
+use Illuminate\Support\Facades\Storage;
 
 class BukuController extends Controller
-{ /**
-     * Display a listing of the resource.
+{
+    /**
+     * Menampilkan daftar buku dengan fitur pencarian dan filter.
      */
     public function index(Request $request)
     {
-        $query = buku::query();
-        if ($request->has('search')) {
+        $query = Buku::query();
+
+        // Logika Pencarian
+        if ($request->has('search') && $request->input('search') != '') {
             $search = $request->input('search');
-            $query->where('judul_buku', 'like', "%{$search}%")
-                  ->orWhere('penulis', 'like', "%{$search}%");
+            $query->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('pengarang', 'like', "%{$search}%");
+            });
         }
-        $books = $query->latest()->paginate(10);
+        
+        // Logika Filter Kategori
+        if ($request->has('kategori') && $request->input('kategori') != 'all') {
+            $query->where('kategori', $request->input('kategori'));
+        }
+
+        $perPage = $request->input('per_page', 10);
+        $books = $query->latest()->paginate($perPage);
+
+        if ($request->wantsJson()) {
+            return response()->json($books);
+        }
+
         return view('buku::index', compact('books'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Menampilkan halaman form untuk menambah buku baru.
      */
     public function create()
     {
@@ -33,92 +49,72 @@ class BukuController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Menyimpan data buku baru ke database.
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'judul_buku'   => 'required|string|max:255',
-            'penulis'      => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer|min:1900|max:' . date('Y'),
-            'jumlah_stok'  => 'required|integer|min:0',
-            'lokasi_rak'   => 'required|string|max:100',
-            'kategori'     => 'required|string|max:100',
-            'cover_buku'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        $validatedData = $request->validate([
+            'judul'         => 'required|string|max:255',
+            'pengarang'     => 'required|string|max:255',
+            'thn_terbit'    => 'required|integer|digits:4',
+            'stok'          => 'required|integer|min:0',
+            'lokasi_rak'    => 'required|string',
+            'kategori'      => 'required|string',
+            'cover_buku'    => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         if ($request->hasFile('cover_buku')) {
-            $file = $request->file('cover_buku');
-            // Buat nama file unik
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            // Tentukan path tujuan
-            $destinationPath = storage_path('app/public/covers');
-
-            // Pindahkan file ke path tujuan
-            $file->move($destinationPath, $fileName);
-            
-            $validated['cover_buku'] = $fileName;
+            $validatedData['cover_buku'] = $request->file('cover_buku')->store('public/covers');
         }
 
-        buku::create($validated);
+        Buku::create($validatedData);
 
-        return redirect()->route('buku::index')->with('success', 'Buku berhasil ditambahkan!');
+        return redirect()->route('buku.index')->with('success', 'Buku berhasil ditambahkan!');
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Menampilkan halaman form untuk mengedit data buku.
      */
-    public function edit(buku $book)
+    public function edit(Buku $buku)
     {
-        return view('buku::edit', compact('book'));
+        // DIUBAH: Mengirim variabel dengan nama 'buku' agar cocok dengan view
+        return view('buku::edit', compact('buku'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data buku di database.
      */
-    public function update(Request $request, buku $book)
+    public function update(Request $request, Buku $buku)
     {
         $validated = $request->validate([
-            'judul_buku'   => 'required|string|max:255',
-            'penulis'      => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer|min:1900|max:' . date('Y'),
-            'jumlah_stok'  => 'required|integer|min:0',
-            'lokasi_rak'   => 'required|string|max:100',
-            'kategori'     => 'required|string|max:100',
-            'cover_buku'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'judul'         => 'required|string|max:255',
+            'pengarang'     => 'required|string|max:255',
+            'thn_terbit'    => 'required|integer|digits:4',
+            'stok'          => 'required|integer|min:0',
+            'lokasi_rak'    => 'required|string',
+            'kategori'      => 'required|string',
+            'cover_buku'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         if ($request->hasFile('cover_buku')) {
-            // Hapus gambar lama jika ada
-            $oldImagePath = storage_path('app/public/covers/' . $book->cover_buku);
-            if ($book->cover_buku && File::exists($oldImagePath)) {
-                File::delete($oldImagePath);
+            if ($buku->cover_buku) {
+                Storage::delete($buku->cover_buku);
             }
-
-            $file = $request->file('cover_buku');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = storage_path('app/public/covers');
-            $file->move($destinationPath, $fileName);
-            $validated['cover_buku'] = $fileName;
+            $validated['cover_buku'] = $request->file('cover_buku')->store('public/covers');
         }
 
-        $book->update($validated);
+        $buku->update($validated);
 
-        return redirect()->route('buku::index')->with('success', 'Data buku berhasil diperbarui!');
+        return redirect()->route('buku.index')->with('success', 'Data buku berhasil diperbarui!');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus data buku dari database.
      */
-    public function destroy(buku $book)
-    {
-        $imagePath = storage_path('app/public/covers/' . $book->cover_buku);
-        if ($book->cover_buku && File::exists($imagePath)) {
-            File::delete($imagePath);
-        }
+    public function destroy(Buku $buku)
+{
+    $buku->delete();
+    return response()->json(['success' => true]);
+}
 
-        $book->delete();
-
-        return redirect()->route('buku::index')->with('success', 'Buku berhasil dihapus!');
-    }
 }
